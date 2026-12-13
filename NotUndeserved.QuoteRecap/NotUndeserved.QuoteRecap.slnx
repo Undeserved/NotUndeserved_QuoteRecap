@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="NotUndeserved.QuoteRecap.DataGenerator/NotUndeserved.QuoteRecap.DataGenerator.csproj" />
+    <Project Path="NotUndeserved.QuoteRecap.Web/NotUndeserved.QuoteRecap.Web.csproj" />
+  </Folder>
+</Solution>
