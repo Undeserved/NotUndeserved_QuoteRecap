@@ -1,0 +1,141 @@
+﻿@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject ILogger<Sidebar> Logger
+
+<nav class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="#overview" aria-label="BoxFort Quote Recap home">
+        <span class="brand-wordmark">BOXFORT</span>
+        <span class="brand-copy">
+            <strong>QUOTE RECAP</strong>
+            <small>MMXXVI</small>
+        </span>
+    </a>
+
+    <div class="sidebar-divider"></div>
+
+    <p class="nav-label">RECAP DIRECTORY</p>
+
+    <div class="nav-links">
+        <a class="@GetNavigationClass("overview")" href="#overview">
+            <svg class="nav-icon icon-overview" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3h8v8H3z M13 3h8v5h-8z M13 10h8v11h-8z M3 13h8v8H3z" />
+            </svg>
+            <span>Overview</span>
+        </a>
+
+        <a class="@GetNavigationClass("top-quotes")" href="#top-quotes">
+            <svg class="nav-icon icon-quotes" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5h16v14H4z M8 9h8 M8 13h5 M8 17h3" />
+                <path d="M7 2v3 M17 2v3" />
+            </svg>
+            <span>Top quotes</span>
+        </a>
+
+        <a class="@GetNavigationClass("clips")" href="#clips">
+            <svg class="nav-icon icon-clips" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m10 9 5 3-5 3z" />
+            </svg>
+            <span>Clips</span>
+        </a>
+
+        <a class="@GetNavigationClass("word-cloud")" href="#word-cloud">
+            <svg class="nav-icon icon-words" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h7 M4 12h12 M4 17h9" />
+                <circle cx="17" cy="7" r="2" />
+                <circle cx="19" cy="17" r="2" />
+            </svg>
+            <span>Word cloud</span>
+        </a>
+
+        <a class="@GetNavigationClass("games")" href="#games">
+            <svg class="nav-icon icon-games" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 3.2a2 2 0 0 1-3.2 1l-2.2-1.7h-4.8l-2.2 1.7a2 2 0 0 1-3.2-1l-1-3.2A4 4 0 0 1 7 8z" />
+                <path d="M8 11v4 M6 13h4 M16 12h.01 M18 14h.01" />
+            </svg>
+            <span>Games</span>
+        </a>
+
+        <a class="@GetNavigationClass("activity")" href="#activity">
+            <svg class="nav-icon icon-activity" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12h4l3-8 4 16 3-8h4" />
+            </svg>
+            <span>Activity</span>
+        </a>
+
+        <a class="@GetNavigationClass("chat-quotes")" href="#chat-quotes">
+            <svg class="nav-icon icon-chat" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5h16v12H9l-5 4z" />
+                <path d="M8 9h8 M8 13h5" />
+            </svg>
+            <span>Chat quotes</span>
+        </a>
+    </div>
+
+    <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>BOXFORT ARCHIVES</span>
+        <strong>2026</strong>
+    </div>
+</nav>
+
+
+@code {
+    private string activeSection = "overview";
+    private IJSObjectReference? navigationModule;
+    private DotNetObjectReference<Sidebar>? dotNetReference;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (!firstRender) {
+            return;
+        }
+
+        try {
+            navigationModule = await JS.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./js/navigation.js");
+
+            dotNetReference = DotNetObjectReference.Create(this);
+
+            await navigationModule.InvokeVoidAsync(
+                "observeSections",
+                dotNetReference);
+        } catch (JSException exception) {
+            Logger.LogWarning(
+                exception,
+                "Unable to initialise section navigation.");
+        }
+    }
+
+    [JSInvokable]
+    public async Task SetActiveSection(string sectionId) {
+        if (activeSection == sectionId) {
+            return;
+        }
+
+        activeSection = sectionId;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private string GetNavigationClass(string sectionId) {
+        return activeSection == sectionId
+            ? "nav-link active"
+            : "nav-link";
+    }
+
+    public async ValueTask DisposeAsync() {
+        try {
+            if (navigationModule is not null) {
+                await navigationModule.InvokeVoidAsync("disconnectSections");
+                await navigationModule.DisposeAsync();
+            }
+        } catch (JSException exception) {
+            Logger.LogDebug(
+                exception,
+                "JavaScript navigation module was unavailable during disposal.");
+        } finally {
+            dotNetReference?.Dispose();
+        }
+    }
+}

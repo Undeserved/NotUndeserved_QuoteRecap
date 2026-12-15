@@ -1,0 +1,16 @@
+[
+  {
+    "QuoteCount": 1500,
+    "YearCount": 243,
+    "GameCount": 65,
+    "RequestCount": 3293,
+    "MostRequestedQuoteId": 1105,
+    "MostRequestedQuoteContent": "I\u2019ll show you who\u2019s a race traitor\u2026",
+    "MostQuotedGame": "Just Chatting",
+    "MemeStat": 0,
+    "LongestGapInDays": 27,
+    "PeakRequestDay": "2026-01-02",
+    "PeakRequestCount": 72,
+    "UnrequestedQuote": 40
+  }
+]
