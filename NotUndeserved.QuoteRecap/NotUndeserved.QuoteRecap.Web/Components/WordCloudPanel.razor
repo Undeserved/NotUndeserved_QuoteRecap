@@ -1,0 +1,106 @@
+﻿@namespace NotUndeserved.QuoteRecap.Web.Components
+@using NotUndeserved.QuoteRecap.Web.Models
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject ILogger<WordCloudPanel> Logger
+
+<div class="word-cloud-container">
+    <div style="font-size: 12px; color: #ffffff; margin-top: 10px;">
+        <p>Entries: @(wordCloudEntries?.Count ?? 0)</p>
+        <p>Module loaded: @(module is not null)</p>
+        <p>Error: @(loadError ?? "None")</p>
+    </div>
+
+    @if (wordCloudEntries is null && string.IsNullOrWhiteSpace(loadError)) {
+        <p class="word-cloud-status">LOADING WORD CLOUD...</p>
+    } else if (!string.IsNullOrWhiteSpace(loadError)) {
+        <p class="word-cloud-status word-cloud-error">@loadError</p>
+    } else if (wordCloudEntries?.Count == 0) {
+        <p class="word-cloud-status">NO WORDS TO DISPLAY.</p>
+    } else {
+        <canvas @ref="canvas"
+                class="word-cloud-canvas"
+                width="768"
+                height="384"
+                role="img"
+                aria-label="Word cloud showing the most frequently requested words of 2026">
+        </canvas>
+        <div class="word-cloud-actions">
+            <button class="word-cloud-reroll" @onclick="RerollAsync" disabled="@(module is null)">
+                REROLL
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private ElementReference canvas;
+    private IJSObjectReference? module;
+    private List<WordCloudEntryDto>? wordCloudEntries;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() {
+        try {
+            List<WordCloudEntryDto>? entries =
+                await Http.GetFromJsonAsync<List<WordCloudEntryDto>>("data/wordCloudEntries.json");
+
+            wordCloudEntries = entries ?? new List<WordCloudEntryDto>();
+        } catch (HttpRequestException exception) {
+            Logger.LogError(exception, "Unable to load word cloud entries.");
+            loadError = "UNABLE TO LOAD THE WORD CLOUD.";
+        } catch (System.Text.Json.JsonException exception) {
+            Logger.LogError(exception, "Invalid word cloud JSON.");
+            loadError = "THE WORD CLOUD DATA HAS AN INVALID FORMAT.";
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (module is not null || wordCloudEntries is not { Count: > 0 }) {
+            return;
+        }
+
+        try {
+            module = await JS.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./js/wordcloud.js");
+
+            await RenderWordCloudAsync();
+
+            await InvokeAsync(StateHasChanged);
+        } catch (JSException exception) {
+            Logger.LogError(exception, "Unable to initialise the word cloud renderer.");
+            loadError = "UNABLE TO DISPLAY THE WORD CLOUD.";
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task RerollAsync() {
+        await RenderWordCloudAsync();
+    }
+
+    private async Task RenderWordCloudAsync() {
+        if (module is null || wordCloudEntries is null) {
+            return;
+        }
+
+        try {
+            await module.InvokeVoidAsync("renderWordCloud", canvas, wordCloudEntries);
+        } catch (JSException exception) {
+            Logger.LogError(exception, "Unable to render the word cloud.");
+            loadError = "UNABLE TO RENDER THE WORD CLOUD.";
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public async ValueTask DisposeAsync() {
+        if (module is not null) {
+            try {
+                await module.DisposeAsync();
+            } catch (JSDisconnectedException) {
+            }
+        }
+    }
+}

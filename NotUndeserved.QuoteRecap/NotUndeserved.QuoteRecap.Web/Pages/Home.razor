@@ -1,4 +1,6 @@
 ﻿@page "/"
+@inject HttpClient Http
+@inject ILogger<Home> Logger
 
 <PageTitle>NotUndeserved | Quote Recap 2026</PageTitle>
 
@@ -13,63 +15,80 @@
         </a>
         <span class="mobile-year">2026 / RECAP</span>
     </header>
-
-    <section class="hero-section" id="overview">
-        <div class="hero-topline">
-            <span class="eyebrow"><span class="eyebrow-line"></span> THE BOXFORT YEAR IN REVIEW</span>
-            <span class="edition-label">EDITION Nº 02 <span> / </span> 2026</span>
-        </div>
-
-        <div class="hero-copy">
-            <p class="hero-kicker">ANOTHER YEAR. ANOTHER STACK OF RECEIPTS.</p>
-            <h1>THE YEAR<br />IN <span>QUOTES.</span></h1>
-            <p class="hero-description">A look back at the moments, messages and magnificent nonsense that made the BoxFort what it was in 2026.</p>
-        </div>
-
-        <div class="hero-bottomline">
-            <span>SCROLL TO EXPLORE</span>
-            <span class="scroll-indicator">↓</span>
-            <span class="hero-coordinate">25° 46'  N&nbsp;&nbsp; / &nbsp;&nbsp;80° 11' W</span>
-        </div>
-        <div class="hero-decoration hero-decoration-one"></div>
-        <div class="hero-decoration hero-decoration-two"></div>
-    </section>
-
-    <section class="content-section overview-stats" aria-labelledby="overview-heading">
+    
+    
+    <section class="content-section overview-stats" id="overview" aria-label="Year statistics">
         <div class="section-heading">
             <div>
-                <p class="section-kicker">01 / THE BIG PICTURE</p>
-                <h2 id="overview-heading">A year, <span>summed up.</span></h2>
+                <p class="section-kicker">01 / 2026 STATS</p>
             </div>
-            <span class="section-aside">THE NUMBERS DON'T LIE.</span>
         </div>
+        @if (yearStats is not null) {
+            <div class="stat-grid">
+                <article class="stat-card">
+                    <span class="stat-label">TOTAL QUOTES</span>
+                    <strong class="stat-value">@FormatNumber(yearStats.QuoteCount)</strong>
+                </article>
 
-        <div class="stat-grid">
-            <article class="stat-card stat-card-primary">
-                <span class="stat-label">QUOTES CREATED</span>
-                <strong class="stat-value">—</strong>
-                <span class="stat-footnote">THE ARCHIVE KEEPS GROWING</span>
-                <span class="stat-card-mark">Q</span>
-            </article>
-            <article class="stat-card">
-                <span class="stat-label">REQUESTS MADE</span>
-                <strong class="stat-value">—</strong>
-                <span class="stat-footnote">SOME THINGS BEAR REPEATING</span>
-                <span class="stat-card-mark">↗</span>
-            </article>
-            <article class="stat-card">
-                <span class="stat-label">GAMES QUOTED</span>
-                <strong class="stat-value">—</strong>
-                <span class="stat-footnote">A VARIED YEAR OF CONTENT</span>
-                <span class="stat-card-mark">◈</span>
-            </article>
-            <article class="stat-card stat-card-accent">
-                <span class="stat-label">THE YEAR</span>
-                <strong class="stat-value">2026</strong>
-                <span class="stat-footnote">ONE FOR THE BOOKS</span>
-                <span class="stat-card-mark">✳</span>
-            </article>
-        </div>
+                <article class="stat-card">
+                    <span class="stat-label">QUOTES ADDED IN 2026</span>
+                    <strong class="stat-value">@FormatNumber(yearStats.YearCount)</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">GAMES QUOTED</span>
+                    <strong class="stat-value">@FormatNumber(yearStats.GameCount)</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">QUOTE REQUESTS</span>
+                    <strong class="stat-value">@FormatNumber(yearStats.RequestCount)</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">MOST REQUESTED QUOTE</span>
+                    <strong class="stat-value">#@yearStats.MostRequestedQuoteId</strong>
+                    <span class="stat-footnote quote-content">@yearStats.MostRequestedQuoteContent</span>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">MOST QUOTED GAME</span>
+                    <strong class="stat-value stat-value-text">@yearStats.MostQuotedGame</strong>
+                    <span class="stat-footnote">BY NUMBER OF QUOTES</span>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">LONGEST GAP</span>
+                    <strong class="stat-value">@yearStats.LongestGapInDays<span class="stat-unit">D</span></strong>
+                    <span class="stat-footnote">BETWEEN CONSECUTIVE QUOTES</span>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">PEAK REQUEST DAY</span>
+                    <strong class="stat-value stat-value-text">@yearStats.PeakRequestDay.ToString("dd MMM")</strong>
+                    <span class="stat-footnote">@yearStats.PeakRequestDay.ToString("yyyy")</span>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">PEAK DAILY REQUESTS</span>
+                    <strong class="stat-value">@FormatNumber(yearStats.PeakRequestCount)</strong>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">LEAST REQUESTED QUOTE</span>
+                    <strong class="stat-value">@FormatNumber(yearStats.UnrequestedQuote)</strong>
+                </article>                
+
+                <article class="stat-card">
+                    <span class="stat-label">BIOWARE'S NET WORTH</span>
+                    <strong class="stat-value">$ @FormatNumber(yearStats.MemeStat)</strong>
+                </article>
+            </div>
+        } else if (!string.IsNullOrWhiteSpace(loadError)) {
+            <p class="data-error">@loadError</p>
+        } else {
+            <p>Loading statistics...</p>
+        }
     </section>
 
     <section class="content-section section-placeholder" id="top-quotes" aria-labelledby="quotes-heading">
@@ -112,7 +131,7 @@
         </div>
         <div class="feature-panel word-panel">
             <span class="panel-index">THE BOXFORT LEXICON</span>
-            <p class="word-cloud-placeholder">WORD CLOUD<br /><span>LOADING...</span></p>
+            <WordCloudPanel />
             <span class="panel-caption">THE WORDS THAT WOULD NOT LEAVE US ALONE</span>
         </div>
     </section>
@@ -175,3 +194,33 @@
         <a href="#overview">BACK TO TOP ↑</a>
     </footer>
 </div>
+
+            
+@code {
+    private YearStatsDto? yearStats;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() {
+        try {
+            List<YearStatsDto>? statistics =
+                await Http.GetFromJsonAsync<List<YearStatsDto>>(
+                    "data/yearStats.json");
+
+            yearStats = statistics?.FirstOrDefault();
+
+            if (yearStats is null) {
+                loadError = "No yearly statistics were found.";
+            }
+        } catch (HttpRequestException exception) {
+            Logger.LogError(exception, "Unable to load yearly statistics.");
+            loadError = "Unable to load yearly statistics.";
+        } catch (System.Text.Json.JsonException exception) {
+            Logger.LogError(exception, "Invalid yearly statistics JSON.");
+            loadError = "The yearly statistics file has an invalid format.";
+        }
+    }
+
+    private static string FormatNumber(int? value) {
+        return value?.ToString("N0") ?? "—";
+    }
+}
