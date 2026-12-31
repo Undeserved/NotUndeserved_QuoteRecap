@@ -16,6 +16,9 @@
     <Content Update="wwwroot\css\app.css">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Update="wwwroot\data\chatQuotes.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Update="wwwroot\data\gameStats.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -28,10 +31,24 @@
     <Content Update="wwwroot\data\quoteStats.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Update="wwwroot\data\topClips.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Update="wwwroot\data\wordCloudEntries.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Update="wwwroot\data\yearStats.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Update="wwwroot\images\2026 - boxfort quote recap.png">
+      <CopyToOutputDirectory><header class="mobile-header">
+    <a class="brand" href="#overview" aria-label="BoxFort Quote Recap home">
+        <img class="brand-logo" src="images/boxfort-logo.png" alt="BoxFort" />
+    </a>
+    <span class="mobile-year">2026 / RECAP</span>
+</header></CopyToOutputDirectory>
+    </Content>
+    <Content Update="wwwroot\images\palm-shadows.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Update="wwwroot\index.html">

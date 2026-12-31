@@ -1,0 +1,95 @@
+﻿@using System.Text.Json
+@using NotUndeserved.QuoteRecap.Web.Models
+
+@inject HttpClient Http
+@inject ILogger<TopQuotesPanel> Logger
+
+<div class="quote-stats-container">
+    @if (isLoading) {
+        <p class="quote-stats-status">LOADING THE HALL OF FAME...</p>
+    } else if (!string.IsNullOrWhiteSpace(loadError)) {
+        <p class="quote-stats-status quote-stats-error">@loadError</p>
+    } else if (quotes.Count == 0) {
+        <p class="quote-stats-status">NO QUOTES AVAILABLE.</p>
+    } else {
+        <div class="quote-stats-list">
+            @for (int index = 0; index < quotes.Count; index++) {
+                QuoteStatsDto quote = quotes[index];
+                int rank = index + 1;
+
+                <article class="quote-stat-card @GetRankClass(rank)">
+                    <div class="quote-stat-rank">
+                        <span class="quote-stat-medal" aria-hidden="true">
+                            @GetMedal(rank)
+                        </span>
+                        <span class="quote-stat-number">@rank.ToString("00")</span>
+                    </div>
+
+                    <div class="quote-stat-content">
+                        <blockquote>@quote.Content</blockquote>
+
+                        <div class="quote-stat-metadata">
+                            <span>QUOTE #@quote.QuoteId</span>
+                            <span>@quote.Hits.ToString("N0") REQUESTS</span>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<QuoteStatsDto> quotes = new();
+
+    private bool isLoading = true;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() {
+        try {
+            List<QuoteStatsDto>? entries =
+                await Http.GetFromJsonAsync<List<QuoteStatsDto>>(
+                    "data/QuoteStats.json");
+
+            if (entries is null) {
+                loadError = "No quote statistics were found.";
+                return;
+            }
+
+            quotes = entries
+                .Where(entry =>
+                    !string.IsNullOrWhiteSpace(entry.Content) &&
+                    entry.Hits > 0)
+                .OrderByDescending(entry => entry.Hits)
+                .ThenBy(entry => entry.QuoteId)
+                .Take(10)
+                .ToList();
+        } catch (HttpRequestException exception) {
+            Logger.LogError(exception, "Unable to load quote statistics.");
+            loadError = "Unable to load the most requested quotes.";
+        } catch (JsonException exception) {
+            Logger.LogError(exception, "Invalid quote statistics JSON.");
+            loadError = "The quote statistics file has an invalid format.";
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    private static string GetRankClass(int rank) {
+        return rank switch {
+            1 => "quote-rank-gold",
+            2 => "quote-rank-silver",
+            3 => "quote-rank-bronze",
+            _ => string.Empty
+        };
+    }
+
+    private static string GetMedal(int rank) {
+        return rank switch {
+            1 => "🥇",
+            2 => "🥈",
+            3 => "🥉",
+            _ => string.Empty
+        };
+    }
+}

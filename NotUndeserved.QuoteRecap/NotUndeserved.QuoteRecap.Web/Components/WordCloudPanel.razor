@@ -8,12 +8,6 @@
 @inject ILogger<WordCloudPanel> Logger
 
 <div class="word-cloud-container">
-    <div style="font-size: 12px; color: #ffffff; margin-top: 10px;">
-        <p>Entries: @(wordCloudEntries?.Count ?? 0)</p>
-        <p>Module loaded: @(module is not null)</p>
-        <p>Error: @(loadError ?? "None")</p>
-    </div>
-
     @if (wordCloudEntries is null && string.IsNullOrWhiteSpace(loadError)) {
         <p class="word-cloud-status">LOADING WORD CLOUD...</p>
     } else if (!string.IsNullOrWhiteSpace(loadError)) {

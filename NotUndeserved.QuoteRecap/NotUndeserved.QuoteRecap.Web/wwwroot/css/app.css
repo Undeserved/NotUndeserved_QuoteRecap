@@ -1213,3 +1213,1282 @@ a {
 .word-cloud-error {
     color: #f08b83;
 }
+
+
+/* =========================================
+   GAME DISTRIBUTION
+   ========================================= */
+
+.game-panel {
+    min-height: 390px;
+    padding-bottom: 5rem;
+    background: radial-gradient(circle at 25% 55%, rgba(98, 229, 220, 0.07), transparent 32%), linear-gradient(180deg, rgba(98, 229, 220, 0.025), transparent), var(--panel);
+}
+
+.game-distribution {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 2rem;
+    margin-top: 1.5rem;
+}
+
+.game-chart {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+}
+
+.game-donut {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    overflow: visible;
+}
+
+.game-donut-track {
+    fill: none;
+    stroke: rgba(244, 240, 232, 0.07);
+    stroke-width: 32;
+}
+
+.game-donut-segment {
+    fill: none;
+    stroke-width: 32;
+    stroke-linecap: butt;
+    transition: opacity 150ms ease;
+}
+
+    .game-donut-segment:hover {
+        opacity: 0.75;
+    }
+
+.game-donut-total {
+    fill: var(--cream);
+    font-family: var(--display-font);
+    font-size: 38px;
+    font-weight: 800;
+    text-anchor: middle;
+}
+
+.game-donut-label {
+    fill: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-anchor: middle;
+}
+
+.game-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    max-height: 350px;
+    padding-right: 0.5rem;
+    overflow-y: auto;
+    scrollbar-color: var(--cyan-dark) transparent;
+    scrollbar-width: thin;
+}
+
+.game-legend-item {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 34px;
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid rgba(244, 240, 232, 0.055);
+}
+
+.game-legend-marker {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+}
+
+.game-legend-name {
+    min-width: 0;
+    color: #b7c3c3;
+    font-size: 0.78rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.game-legend-count {
+    color: var(--cream);
+    font-family: var(--display-font);
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.game-chart-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+}
+
+.game-chart-error {
+    color: var(--coral);
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .game-distribution {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+
+    .game-donut {
+        max-width: 300px;
+    }
+
+    .game-legend {
+        max-height: 300px;
+    }
+}
+
+@media (max-width: 760px) {
+    .game-panel {
+        padding-bottom: 5rem;
+    }
+
+    .game-distribution {
+        gap: 1rem;
+    }
+
+    .game-donut {
+        max-width: 280px;
+    }
+
+    .game-legend-item {
+        min-height: 36px;
+    }
+}
+
+
+/* =========================================
+   HISTORICAL HISTOGRAM
+   ========================================= */
+
+.histogram-panel {
+    min-height: 390px;
+    padding-bottom: 5rem;
+    background: radial-gradient(circle at 50% 55%, rgba(98, 229, 220, 0.045), transparent 55%), linear-gradient(180deg, rgba(98, 229, 220, 0.025), transparent), var(--panel);
+}
+
+.histogram-container {
+    margin-top: 1.5rem;
+}
+
+.histogram-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.histogram-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+.histogram-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #b7c3c3;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.histogram-legend-marker {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+}
+
+.histogram-current-marker {
+    background: var(--cyan);
+}
+
+.histogram-comparison-marker {
+    background: var(--coral);
+}
+
+.histogram-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+    .histogram-selector > span {
+        color: var(--muted);
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+    }
+
+.histogram-year-select {
+    min-width: 90px;
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--background-soft);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .histogram-year-select:focus {
+        outline: 1px solid var(--cyan);
+        border-color: var(--cyan);
+    }
+
+    .histogram-year-select option {
+        background: var(--background-soft);
+        color: var(--cream);
+    }
+
+.histogram-chart-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-color: var(--cyan-dark) transparent;
+    scrollbar-width: thin;
+}
+
+.histogram-chart {
+    display: block;
+    width: 100%;
+    min-width: 620px;
+    height: auto;
+    overflow: visible;
+}
+
+.histogram-grid-line {
+    stroke: rgba(244, 240, 232, 0.09);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+}
+
+.histogram-axis-label {
+    fill: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    text-anchor: end;
+}
+
+.histogram-month-label {
+    fill: #b7c3c3;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-anchor: middle;
+}
+
+.histogram-bar {
+    transition: opacity 150ms ease;
+}
+
+    .histogram-bar:hover {
+        opacity: 0.7;
+    }
+
+.histogram-current-bar {
+    fill: var(--cyan);
+}
+
+.histogram-comparison-bar {
+    fill: var(--coral);
+}
+
+.histogram-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+}
+
+.histogram-error {
+    color: var(--coral);
+}
+
+@media (max-width: 760px) {
+    .histogram-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .histogram-chart {
+        min-width: 680px;
+    }
+}
+
+
+/* =========================================
+   HOURLY ACTIVITY HEATMAP
+   ========================================= */
+
+.heatmap-panel {
+    min-height: 340px;
+    padding-bottom: 5rem;
+    background: radial-gradient(circle at 50% 55%, rgba(214, 107, 121, 0.055), transparent 55%), linear-gradient(180deg, rgba(255, 155, 98, 0.025), transparent), var(--panel);
+}
+
+.hourly-heatmap-container {
+    margin-top: 1.75rem;
+}
+
+.heatmap-grid-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-color: #92517f transparent;
+    scrollbar-width: thin;
+    padding-bottom: 0.5rem;
+}
+
+.heatmap-grid {
+    display: grid;
+    grid-template-columns: 54px repeat(24, minmax(18px, 1fr));
+    gap: 5px;
+    min-width: 650px;
+    align-items: center;
+}
+
+.heatmap-corner {
+    height: 18px;
+}
+
+.heatmap-hour-label {
+    color: var(--muted);
+    font-size: 0.55rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.heatmap-weekday-label {
+    padding-right: 0.5rem;
+    color: #b7c3c3;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.heatmap-cell {
+    aspect-ratio: 1;
+    min-width: 0;
+    border: 1px solid rgba(244, 240, 232, 0.035);
+    border-radius: 3px;
+    transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    cursor: default;
+}
+
+    .heatmap-cell:hover {
+        position: relative;
+        z-index: 1;
+        transform: scale(1.2);
+        border-color: rgba(255, 208, 138, 0.8);
+        box-shadow: 0 0 10px rgba(255, 155, 98, 0.3);
+    }
+
+.heatmap-intensity-0 {
+    background: #242237;
+}
+
+.heatmap-intensity-1 {
+    background: #51406f;
+}
+
+.heatmap-intensity-2 {
+    background: #92517f;
+}
+
+.heatmap-intensity-3 {
+    background: #d66b79;
+}
+
+.heatmap-intensity-4 {
+    background: #ff9b62;
+}
+
+.heatmap-intensity-5 {
+    background: #ffd08a;
+}
+
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    margin-top: 1.25rem;
+}
+
+    .heatmap-legend > span:first-child,
+    .heatmap-legend > span:last-child {
+        color: var(--muted);
+        font-size: 0.55rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+    }
+
+    .heatmap-legend > span:first-child {
+        margin-right: 0.35rem;
+    }
+
+    .heatmap-legend > span:last-child {
+        margin-left: 0.35rem;
+    }
+
+.heatmap-legend-cell {
+    width: 13px;
+    height: 13px;
+    border-radius: 2px;
+}
+
+.heatmap-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+}
+
+.heatmap-error {
+    color: var(--coral);
+}
+
+@media (max-width: 760px) {
+    .heatmap-grid {
+        gap: 4px;
+        min-width: 650px;
+    }
+
+    .heatmap-cell {
+        border-radius: 2px;
+    }
+}
+
+
+/* =========================================
+   TOP TWITCH CLIPS
+   ========================================= */
+
+.top-clips-panel {
+    padding-bottom: 5rem;
+    background: radial-gradient(circle at 15% 35%, rgba(255, 128, 111, 0.055), transparent 40%), radial-gradient(circle at 85% 65%, rgba(98, 229, 220, 0.04), transparent 40%), var(--panel);
+}
+
+.top-clips-container {
+    margin-top: 1.75rem;
+}
+
+.top-clips-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.top-clip-card {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(16, 24, 32, 0.45);
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+
+    .top-clip-card:hover {
+        border-color: rgba(255, 128, 111, 0.4);
+        transform: translateY(-3px);
+    }
+
+.top-clip-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 54px;
+    margin-bottom: 1rem;
+}
+
+.top-clip-rank {
+    color: var(--coral);
+    font-family: var(--display-font);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.top-clip-details {
+    min-width: 0;
+}
+
+    .top-clip-details h3 {
+        margin: 0;
+        color: var(--cream);
+        font-family: var(--display-font);
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .top-clip-details span {
+        display: block;
+        margin-top: 0.3rem;
+        color: var(--muted);
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+    }
+
+.top-clip-player {
+    position: relative;
+    width: 100%;
+    min-width: 400px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #101010;
+}
+
+    .top-clip-player iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+.top-clip-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.9rem;
+    color: var(--cyan);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+    .top-clip-link:hover {
+        color: var(--cream);
+    }
+
+    .top-clip-link span {
+        font-size: 0.9rem;
+    }
+
+.top-clips-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+}
+
+.top-clips-error {
+    color: var(--coral);
+}
+
+@media (max-width: 760px) {
+    .top-clips-grid {
+        grid-template-columns: minmax(400px, 1fr);
+    }
+
+    .top-clip-card {
+        padding: 0.75rem;
+    }
+}
+
+.top-clip-details h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0;
+    color: var(--cream);
+    font-family: var(--display-font);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.top-clip-medal {
+    flex: 0 0 auto;
+    font-family: sans-serif;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+
+/* =========================================
+   MOST REQUESTED QUOTES
+   ========================================= */
+
+.quote-stats-container {
+    margin-top: 1.75rem;
+}
+
+.quote-stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.quote-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: rgba(16, 24, 32, 0.45);
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+
+    .quote-stat-card:hover {
+        border-color: rgba(98, 229, 220, 0.35);
+        transform: translateX(3px);
+    }
+
+.quote-stat-rank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 55px;
+    gap: 0.25rem;
+}
+
+.quote-stat-medal {
+    min-height: 1.5rem;
+    font-size: 1.2rem;
+    line-height: 1.2;
+}
+
+.quote-stat-number {
+    color: var(--muted);
+    font-family: var(--display-font);
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.quote-stat-content {
+    flex: 1;
+    min-width: 0;
+}
+
+    .quote-stat-content blockquote {
+        margin: 0;
+        color: var(--cream);
+        font-family: var(--display-font);
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+.quote-stat-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.8rem;
+    color: var(--muted);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.quote-rank-gold {
+    border-color: rgba(232, 185, 79, 0.45);
+}
+
+    .quote-rank-gold .quote-stat-number,
+    .quote-rank-gold .quote-stat-content blockquote {
+        color: #e8b94f;
+    }
+
+.quote-rank-silver {
+    border-color: rgba(197, 203, 211, 0.4);
+}
+
+    .quote-rank-silver .quote-stat-number,
+    .quote-rank-silver .quote-stat-content blockquote {
+        color: #c5cbd3;
+    }
+
+.quote-rank-bronze {
+    border-color: rgba(205, 137, 96, 0.4);
+}
+
+    .quote-rank-bronze .quote-stat-number,
+    .quote-rank-bronze .quote-stat-content blockquote {
+        color: #cd8960;
+    }
+
+.quote-stats-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+}
+
+.quote-stats-error {
+    color: var(--coral);
+}
+
+@media (max-width: 600px) {
+    .quote-stat-card {
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    .quote-stat-rank {
+        flex-basis: 42px;
+    }
+
+    .quote-stat-content blockquote {
+        font-size: 1rem;
+    }
+
+    .quote-stat-metadata {
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+}
+
+
+/* =========================================
+   CHAT QUOTES - THE BOXFORT MUSEUM
+   ========================================= */
+
+.chat-quotes-container {
+    margin-top: 2rem;
+}
+
+.chat-exhibits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.75rem;
+}
+
+.chat-exhibit-card {
+    --exhibit-accent: #62e5d4;
+    min-width: 0;
+    padding: 0.65rem;
+    border: 1px solid var(--exhibit-accent);
+    border-radius: 3px;
+    background: linear-gradient( 145deg, color-mix(in srgb, var(--exhibit-accent) 9%, transparent), transparent 55% ), rgba(12, 17, 24, 0.85);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--exhibit-accent) 12%, transparent), inset 0 0 0 3px rgba(255, 255, 255, 0.025);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+    .chat-exhibit-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 0 25px color-mix(in srgb, var(--exhibit-accent) 22%, transparent), inset 0 0 0 3px rgba(255, 255, 255, 0.035);
+    }
+
+.chat-exhibit-frame {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 340px;
+    height: 100%;
+    padding: 1.25rem;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--exhibit-accent) 55%, transparent);
+    background: radial-gradient( ellipse at 85% 15%, color-mix(in srgb, var(--exhibit-accent) 16%, transparent), transparent 55% ), radial-gradient( ellipse at 10% 90%, color-mix(in srgb, var(--exhibit-accent) 9%, transparent), transparent 50% ), repeating-linear-gradient( 135deg, transparent 0, transparent 18px, rgba(255, 255, 255, 0.012) 19px, transparent 20px ), rgba(10, 14, 20, 0.85);
+}
+
+    /* Decorative atmospheric shape */
+    .chat-exhibit-frame::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        top: 50%;
+        right: -65px;
+        width: 190px;
+        height: 190px;
+        border: 1px solid color-mix(in srgb, var(--exhibit-accent) 20%, transparent);
+        border-radius: 50%;
+        transform: translateY(-50%);
+        box-shadow: 0 0 0 18px color-mix(in srgb, var(--exhibit-accent) 3%, transparent), 0 0 0 38px color-mix(in srgb, var(--exhibit-accent) 2%, transparent);
+        pointer-events: none;
+    }
+
+    /* Oversized BoxFort watermark */
+    .chat-exhibit-frame::after {
+        content: "B";
+        position: absolute;
+        z-index: -1;
+        right: 12px;
+        bottom: -65px;
+        color: color-mix(in srgb, var(--exhibit-accent) 7%, transparent);
+        font-family: var(--display-font);
+        font-size: 15rem;
+        font-weight: 800;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    /* Keep exhibit content above decorative elements */
+    .chat-exhibit-frame > * {
+        position: relative;
+        z-index: 1;
+    }
+
+.chat-exhibit-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--exhibit-accent) 45%, transparent);
+    color: var(--exhibit-accent);
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+}
+
+.chat-exhibit-artwork {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.5rem 0.35rem;
+}
+
+    .chat-exhibit-artwork blockquote {
+        margin: 0;
+        color: var(--cream);
+        font-family: var(--display-font);
+        font-size: clamp(1.2rem, 2vw, 1.8rem);
+        font-weight: 600;
+        line-height: 1.5;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+.chat-exhibit-opening-quote,
+.chat-exhibit-closing-quote {
+    color: var(--exhibit-accent);
+    font-family: Georgia, serif;
+    font-size: 3.5rem;
+    line-height: 0.7;
+    opacity: 0.85;
+}
+
+.chat-exhibit-opening-quote {
+    align-self: flex-start;
+    margin-bottom: 0.75rem;
+}
+
+.chat-exhibit-closing-quote {
+    align-self: flex-end;
+    margin-top: 0.75rem;
+}
+
+.chat-exhibit-attribution {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.8rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--exhibit-accent) 35%, transparent);
+}
+
+.chat-exhibit-author {
+    color: var(--exhibit-accent);
+    font-family: var(--display-font);
+    font-size: 0.9rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.chat-exhibit-game {
+    padding-left: 0.8rem;
+    border-left: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.chat-exhibit-reference {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-align: center;
+}
+
+/* Exhibit frame colour palette */
+
+.exhibit-frame-turquoise {
+    --exhibit-accent: #62e5d4;
+}
+
+.exhibit-frame-coral {
+    --exhibit-accent: #ff806f;
+}
+
+.exhibit-frame-violet {
+    --exhibit-accent: #aa91e8;
+}
+
+.exhibit-frame-amber {
+    --exhibit-accent: #e8b94f;
+}
+
+.exhibit-frame-blue {
+    --exhibit-accent: #79b9ed;
+}
+
+.exhibit-frame-pink {
+    --exhibit-accent: #e68ab9;
+}
+
+/* Loading and error states */
+
+.chat-quotes-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+}
+
+.chat-quotes-error {
+    color: var(--coral);
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+    .chat-exhibits-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .chat-exhibit-frame {
+        min-height: 300px;
+        padding: 1rem;
+    }
+}
+
+/* Extras */ 
+
+.brand-logo {
+    display: block;
+    width: 330px;
+    height: 108px;
+    object-fit: contain;
+    object-position: left center;
+}
+
+
+/* =========================================
+   VICE CITY - PURPLE THEME
+   ========================================= */
+
+:root {
+    --background: #21182b;
+    --background-soft: #2d2039;
+    --panel: #382642;
+    --panel-light: #49304f;
+    /* Replacing the dominant turquoise with dusty pink */
+    --cyan: #e6a0c4;
+    --cyan-dark: #ad648f;
+    --coral: #ff8b91;
+    --cream: #f4eaf0;
+    --muted: #b5a2b8;
+    --line: rgba(231, 204, 229, 0.15);
+}
+
+/* Preserve the original sidebar palette */
+.sidebar {
+    --background: #101820;
+    --background-soft: #15232b;
+    --panel: #192a32;
+    --panel-light: #20343d;
+    --cyan: #62e5dc;
+    --cyan-dark: #2fbdb9;
+    --muted: #9aabb0;
+    --line: rgba(224, 239, 231, 0.13);
+}
+
+/* =========================================
+   PALM TREE BACKGROUND
+   ========================================= */
+
+.main-content {
+    position: relative;
+    isolation: isolate;
+    background: var(--background);
+}
+
+    .main-content::before {
+        content: "";
+        position: fixed;
+        z-index: 0;
+        inset: 0;
+        background-image: url("/images/palm-shadows.png");
+        background-repeat: no-repeat;
+        background-position: right bottom;
+        background-size: min(75vw, 1100px) auto;
+        opacity: 0.28;
+        pointer-events: none;
+    }
+
+    .main-content > * {
+        position: relative;
+        z-index: 1;
+    }
+
+/* =========================================
+   HERO
+   ========================================= */
+
+.hero-section::before {
+    background: radial-gradient( ellipse at 76% 48%, rgba(174, 91, 151, 0.25), transparent 42% ), radial-gradient( ellipse at 88% 84%, rgba(255, 139, 145, 0.13), transparent 30% ), linear-gradient( 135deg, transparent 48%, rgba(255, 255, 255, 0.025) 48.1%, transparent 48.4% );
+}
+
+.hero-section::after {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+}
+
+.hero-copy h1 span {
+    color: #e6a0c4;
+}
+
+.hero-description {
+    color: #c2b1c4;
+}
+
+.hero-decoration {
+    border-color: rgba(230, 160, 196, 0.18);
+}
+
+.hero-decoration-two {
+    border-color: rgba(255, 139, 145, 0.19);
+}
+
+/* =========================================
+   SECTION HEADINGS
+   ========================================= */
+
+.section-heading h2 span {
+    color: #e6a0c4;
+}
+
+.section-kicker {
+    color: #ff8b91;
+}
+
+/* =========================================
+   STATISTICS
+   ========================================= */
+
+.stat-card {
+    background: #382642;
+}
+
+.stat-card-primary {
+    background: #49304f;
+    border-color: rgba(230, 160, 196, 0.32);
+}
+
+.stat-card-accent {
+    background: #462b42;
+    border-color: rgba(255, 139, 145, 0.3);
+}
+
+.stat-card-primary .stat-value {
+    color: #e6a0c4;
+}
+
+/* =========================================
+   GENERAL PANELS
+   ========================================= */
+
+.feature-panel {
+    background: var(--panel);
+}
+
+.quote-panel .panel-placeholder {
+    color: #e6a0c4;
+}
+
+.word-panel {
+    background: radial-gradient( circle at 68% 52%, rgba(190, 112, 170, 0.14), transparent 38% ), var(--panel);
+}
+
+.chart-placeholder {
+    background: linear-gradient( 180deg, rgba(190, 112, 170, 0.06), transparent ), var(--panel);
+}
+
+/* =========================================
+   EMPTY TILES
+   ========================================= */
+
+.empty-tile {
+    background: linear-gradient(145deg, #49304f, #30223b);
+}
+
+    .empty-tile:nth-child(2) {
+        background: linear-gradient(145deg, #493044, #30223b);
+    }
+
+    .empty-tile:nth-child(3) {
+        background: linear-gradient(145deg, #40304d, #30223b);
+    }
+
+/* =========================================
+   MOBILE HEADER
+   ========================================= */
+
+.mobile-header {
+    background: rgba(33, 24, 43, 0.94);
+    border-bottom-color: rgba(231, 204, 229, 0.18);
+}
+
+/* =========================================
+   WORD CLOUD
+   ========================================= */
+
+.word-cloud-reroll {
+    color: #21182b;
+    background: #e6a0c4;
+}
+
+    .word-cloud-reroll:hover:not(:disabled) {
+        background: #f4eaf0;
+    }
+
+/* =========================================
+   GAME DISTRIBUTION
+   ========================================= */
+
+.game-panel {
+    background: radial-gradient( circle at 25% 55%, rgba(190, 112, 170, 0.11), transparent 35% ), linear-gradient( 180deg, rgba(190, 112, 170, 0.045), transparent ), var(--panel);
+}
+
+/* =========================================
+   HISTORICAL HISTOGRAM
+   ========================================= */
+
+.histogram-panel {
+    background: radial-gradient( circle at 50% 55%, rgba(190, 112, 170, 0.09), transparent 55% ), linear-gradient( 180deg, rgba(190, 112, 170, 0.045), transparent ), var(--panel);
+}
+
+/* =========================================
+   TOP CLIPS
+   ========================================= */
+
+.top-clips-panel {
+    background: radial-gradient( circle at 15% 35%, rgba(255, 139, 145, 0.08), transparent 40% ), radial-gradient( circle at 85% 65%, rgba(190, 112, 170, 0.08), transparent 40% ), var(--panel);
+}
+
+.top-clip-card {
+    background: rgba(33, 24, 43, 0.55);
+}
+
+    .top-clip-card:hover {
+        border-color: rgba(255, 139, 145, 0.45);
+    }
+
+/* =========================================
+   MOST REQUESTED QUOTES
+   ========================================= */
+
+.quote-stat-card {
+    background: rgba(33, 24, 43, 0.55);
+}
+
+    .quote-stat-card:hover {
+        border-color: rgba(230, 160, 196, 0.4);
+    }
+
+/* =========================================
+   CHAT QUOTES MUSEUM
+   ========================================= */
+
+.chat-exhibit-card {
+    background: linear-gradient( 145deg, color-mix(in srgb, var(--exhibit-accent) 9%, transparent), transparent 55% ), rgba(33, 24, 43, 0.9);
+}
+
+.chat-exhibit-frame {
+    background: radial-gradient( ellipse at 85% 15%, color-mix(in srgb, var(--exhibit-accent) 16%, transparent), transparent 55% ), radial-gradient( ellipse at 10% 90%, color-mix(in srgb, var(--exhibit-accent) 9%, transparent), transparent 50% ), repeating-linear-gradient( 135deg, transparent 0, transparent 18px, rgba(255, 255, 255, 0.012) 19px, transparent 20px ), rgba(37, 26, 47, 0.92);
+}
+
+/* =========================================
+   GENERAL FINISHING TOUCHES
+   ========================================= */
+
+.histogram-year-select {
+    background: var(--background-soft);
+}
+
+.boot-screen {
+    color: var(--cyan);
+}
+
+.boot-mark {
+    border-color: var(--cyan);
+}

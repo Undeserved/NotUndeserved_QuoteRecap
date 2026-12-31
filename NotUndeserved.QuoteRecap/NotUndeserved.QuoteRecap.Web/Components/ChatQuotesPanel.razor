@@ -1,0 +1,120 @@
+﻿@using System.Text.Json
+@using NotUndeserved.QuoteRecap.Web.Models
+
+@inject HttpClient Http
+@inject ILogger<ChatQuotesPanel> Logger
+
+<div class="chat-quotes-container">
+    @if (isLoading) {
+        <p class="chat-quotes-status">PREPARING THE EXHIBITION...</p>
+    } else if (!string.IsNullOrWhiteSpace(loadError)) {
+        <p class="chat-quotes-status chat-quotes-error">@loadError</p>
+    } else if (exhibits.Count == 0) {
+        <p class="chat-quotes-status">THE GALLERY IS CURRENTLY EMPTY.</p>
+    } else {
+        <div class="chat-exhibits-grid">
+            @foreach (ChatQuoteExhibit exhibit in exhibits) {
+                <article class="chat-exhibit-card @exhibit.FrameClass"
+                         @key="exhibit.QuoteId">
+
+                    <div class="chat-exhibit-frame">
+                        <div class="chat-exhibit-heading">
+                            <span>BOXFORT MUSEUM</span>
+                            <span>EXHIBIT @exhibit.ExhibitNumber.ToString("000")</span>
+                        </div>
+
+                        <div class="chat-exhibit-artwork">
+                            <span class="chat-exhibit-opening-quote"
+                                  aria-hidden="true">“</span>
+
+                            <blockquote>
+                                @exhibit.Content
+                            </blockquote>
+
+                            <span class="chat-exhibit-closing-quote"
+                                  aria-hidden="true">”</span>
+                        </div>
+
+                        <div class="chat-exhibit-attribution">
+                            <span class="chat-exhibit-author">
+                                @exhibit.Author
+                            </span>
+
+                            @if (!string.IsNullOrWhiteSpace(exhibit.Game)) {
+                                <span class="chat-exhibit-game">
+                                    @exhibit.Game
+                                </span>
+                            }
+                        </div>
+
+                        <div class="chat-exhibit-reference">
+                            ARCHIVE REF. #@exhibit.QuoteId
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly string[] FRAME_CLASSES = [
+        "exhibit-frame-turquoise",
+        "exhibit-frame-coral",
+        "exhibit-frame-violet",
+        "exhibit-frame-amber",
+        "exhibit-frame-blue",
+        "exhibit-frame-pink"
+    ];
+
+    private List<ChatQuoteExhibit> exhibits = new();
+
+    private bool isLoading = true;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() {
+        try {
+            List<ChatQuoteDto>? entries =
+                await Http.GetFromJsonAsync<List<ChatQuoteDto>>(
+                    "data/chatQuotes.json");
+
+            if (entries is null) {
+                loadError = "No chat quotes were found.";
+                return;
+            }
+
+            BuildExhibits(entries);
+        } catch (HttpRequestException exception) {
+            Logger.LogError(exception, "Unable to load chat quotes.");
+            loadError = "Unable to load the chat quotes.";
+        } catch (JsonException exception) {
+            Logger.LogError(exception, "Invalid chat quotes JSON.");
+            loadError = "The chat quotes file has an invalid format.";
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    private void BuildExhibits(IReadOnlyList<ChatQuoteDto> entries) {
+        exhibits = entries
+            .Where(entry => !string.IsNullOrWhiteSpace(entry.Content))
+            .Select((entry, index) => new ChatQuoteExhibit {
+                ExhibitNumber = index + 1,
+                QuoteId = entry.QuoteId,
+                Content = entry.Content,
+                Author = entry.Author,
+                Game = entry.Game,
+                FrameClass = FRAME_CLASSES[index % FRAME_CLASSES.Length]
+            })
+            .ToList();
+    }
+
+    private sealed class ChatQuoteExhibit {
+        public int ExhibitNumber { get; init; }
+        public int QuoteId { get; init; }
+        public string Content { get; init; } = string.Empty;
+        public string Author { get; init; } = string.Empty;
+        public string Game { get; init; } = string.Empty;
+        public string FrameClass { get; init; } = string.Empty;
+    }
+}

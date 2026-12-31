@@ -1,0 +1,165 @@
+﻿@using System.Globalization
+@using System.Text.Json
+@using NotUndeserved.QuoteRecap.Web.Models
+
+@inject HttpClient Http
+@inject ILogger<GameDistributionChart> Logger
+
+<div class="game-distribution">
+    @if (isLoading) {
+        <p class="game-chart-status">LOADING GAME STATISTICS...</p>
+    } else if (!string.IsNullOrWhiteSpace(loadError)) {
+        <p class="game-chart-status game-chart-error">@loadError</p>
+    } else if (totalQuoteCount == 0) {
+        <p class="game-chart-status">NO GAME STATISTICS AVAILABLE.</p>
+    } else {
+        <div class="game-chart">
+            <svg class="game-donut"
+                 viewBox="0 0 320 320"
+                 role="img"
+                 aria-label="Distribution of @totalQuoteCount quotes across @slices.Count game categories">
+
+                <circle cx="160"
+                        cy="160"
+                        r="112"
+                        class="game-donut-track" />
+
+                @foreach (GameDistributionSlice slice in slices) {
+                    <circle cx="160"
+                            cy="160"
+                            r="112"
+                            class="game-donut-segment"
+                            stroke="@slice.Colour"
+                            stroke-dasharray="@slice.DashArray"
+                            stroke-dashoffset="@slice.DashOffset" />
+                }
+
+                <text x="160" y="151" class="game-donut-total">
+                    @totalQuoteCount.ToString("N0")
+                </text>
+                <text x="160" y="177" class="game-donut-label">
+                    TOTAL QUOTES
+                </text>
+            </svg>
+        </div>
+
+        <div class="game-legend">
+            @foreach (GameDistributionSlice slice in slices) {
+                <div class="game-legend-item">
+                    <span class="game-legend-marker"
+                          style="background-color: @slice.Colour">
+                    </span>
+                    <span class="game-legend-name">@slice.Game</span>
+                    <strong class="game-legend-count">
+                        @slice.QuoteCount.ToString("N0")
+                    </strong>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private const int MINIMUM_INDIVIDUAL_QUOTE_COUNT = 3;
+    private const double DONUT_RADIUS = 112;
+
+    private static readonly string[] COLOURS = [
+        "#62e5dc",
+        "#ff806f",
+        "#e6b66b",
+        "#c58be8",
+        "#62b8d9",
+        "#78d6a4",
+        "#e58ab6",
+        "#8c9fe8",
+        "#d4a373",
+        "#a6c9c2"
+    ];
+
+    private List<GameDistributionSlice> slices = new();
+    private int totalQuoteCount;
+    private bool isLoading = true;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() {
+        try {
+            List<GameStatsDto>? gameStatistics =
+                await Http.GetFromJsonAsync<List<GameStatsDto>>(
+                    "data/GameStats.json");
+
+            if (gameStatistics is null) {
+                loadError = "No game statistics were found.";
+                return;
+            }
+
+            BuildDistribution(gameStatistics);
+        } catch (HttpRequestException exception) {
+            Logger.LogError(exception, "Unable to load game statistics.");
+            loadError = "Unable to load game statistics.";
+        } catch (JsonException exception) {
+            Logger.LogError(exception, "Invalid game statistics JSON.");
+            loadError = "The game statistics file has an invalid format.";
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    private void BuildDistribution(IReadOnlyList<GameStatsDto> gameStatistics) {
+        List<GameStatsDto> individualGames = gameStatistics
+            .Where(game => game.QuoteCount >= MINIMUM_INDIVIDUAL_QUOTE_COUNT)
+            .OrderByDescending(game => game.QuoteCount)
+            .ToList();
+
+        int otherQuoteCount = gameStatistics
+            .Where(game => game.QuoteCount < MINIMUM_INDIVIDUAL_QUOTE_COUNT)
+            .Sum(game => game.QuoteCount);
+
+        List<(string Game, int QuoteCount)> categories = individualGames
+            .Select(game => (game.Game, game.QuoteCount))
+            .ToList();
+
+        if (otherQuoteCount > 0) {
+            categories.Add(("Other", otherQuoteCount));
+        }
+
+        totalQuoteCount = categories.Sum(category => category.QuoteCount);
+
+        if (totalQuoteCount == 0) {
+            return;
+        }
+
+        double circumference = 2 * Math.PI * DONUT_RADIUS;
+        double accumulatedLength = 0;
+
+        for (int index = 0; index < categories.Count; index++) {
+            (string game, int quoteCount) = categories[index];
+
+            double segmentLength =
+                quoteCount / (double)totalQuoteCount * circumference;
+
+            double gapLength = circumference - segmentLength;
+
+            slices.Add(new GameDistributionSlice {
+                Game = game,
+                QuoteCount = quoteCount,
+                Colour = COLOURS[index % COLOURS.Length],
+                DashArray = string.Concat(
+                    segmentLength.ToString("F3", CultureInfo.InvariantCulture),
+                    " ",
+                    gapLength.ToString("F3", CultureInfo.InvariantCulture)),
+                DashOffset = (-accumulatedLength)
+                    .ToString("F3", CultureInfo.InvariantCulture)
+            });
+
+            accumulatedLength += segmentLength;
+        }
+    }
+
+    private sealed class GameDistributionSlice {
+        public string Game { get; init; } = string.Empty;
+        public int QuoteCount { get; init; }
+        public string Colour { get; init; } = string.Empty;
+        public string DashArray { get; init; } = string.Empty;
+        public string DashOffset { get; init; } = string.Empty;
+    }
+}

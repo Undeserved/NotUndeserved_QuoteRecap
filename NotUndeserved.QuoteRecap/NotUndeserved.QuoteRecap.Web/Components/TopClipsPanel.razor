@@ -1,0 +1,152 @@
+﻿@using System.Text.Json
+@using NotUndeserved.QuoteRecap.Web.Models
+
+@inject HttpClient Http
+@inject ILogger<TopClipsPanel> Logger
+
+<div class="top-clips-container">
+    @if (isLoading) {
+        <p class="top-clips-status">LOADING THE MOST WATCHED CLIPS...</p>
+    } else if (!string.IsNullOrWhiteSpace(loadError)) {
+        <p class="top-clips-status top-clips-error">@loadError</p>
+    } else if (clips.Count == 0) {
+        <p class="top-clips-status">NO CLIPS AVAILABLE.</p>
+    } else {
+        <div class="top-clips-grid">
+            @foreach (TopClipEntry clip in clips) {
+                <article class="top-clip-card" @key="clip.EmbedUrl">
+                    <div class="top-clip-heading">
+                        <div class="top-clip-rank">
+                            @clip.Rank.ToString("00")
+                        </div>
+
+                        <div class="top-clip-details">
+                            <h3>
+                                <span class="top-clip-medal" aria-hidden="true">
+                                    @GetMedal(clip.Rank)
+                                </span>
+                                @clip.Title
+                            </h3>
+                            <span>@clip.ViewCount.ToString("N0") VIEWS</span>
+                        </div>
+                    </div>
+
+                    <div class="top-clip-player">
+                        <iframe src="@clip.EmbedUrl"
+                                title="@clip.Title"
+                                loading="lazy"
+                                allow="autoplay; fullscreen"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+
+                    <a class="top-clip-link"
+                       href="@clip.RawUrl"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        WATCH ON TWITCH
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </article>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private const string GITHUB_PAGES_DOMAIN = "undeserved.github.io";
+    private const string LOCAL_DEVELOPMENT_DOMAIN = "localhost";
+
+    private List<TopClipEntry> clips = new();
+
+    private bool isLoading = true;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() {
+        try {
+            List<TopClipsDto>? entries =
+                await Http.GetFromJsonAsync<List<TopClipsDto>>(
+                    "data/topClips.json");
+
+            if (entries is null) {
+                loadError = "No clip statistics were found.";
+                return;
+            }
+
+            BuildTopClips(entries);
+        } catch (HttpRequestException exception) {
+            Logger.LogError(exception, "Unable to load top clips.");
+            loadError = "Unable to load the top clips.";
+        } catch (JsonException exception) {
+            Logger.LogError(exception, "Invalid top clips JSON.");
+            loadError = "The top clips file has an invalid format.";
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    private void BuildTopClips(IReadOnlyList<TopClipsDto> entries) {
+        clips = entries
+            .Where(entry =>
+                !string.IsNullOrWhiteSpace(entry.Title) &&
+                !string.IsNullOrWhiteSpace(entry.RawUrl))
+            .OrderByDescending(entry => entry.ViewCount)
+            .Take(3)
+            .Select((entry, index) => {
+                string? embedUrl = BuildEmbedUrl(entry.RawUrl);
+
+                return embedUrl is null
+                    ? null
+                    : new TopClipEntry {
+                        Rank = index + 1,
+                        Title = entry.Title,
+                        RawUrl = entry.RawUrl,
+                        ViewCount = entry.ViewCount,
+                        EmbedUrl = embedUrl
+                    };
+            })
+            .Where(clip => clip is not null)
+            .Select(clip => clip!)
+            .ToList();
+    }
+
+    private static string? BuildEmbedUrl(string rawUrl) {
+        if (!Uri.TryCreate(rawUrl, UriKind.Absolute, out Uri? clipUri)) {
+            return null;
+        }
+
+        string[] segments = clipUri.AbsolutePath
+            .Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        string? clipSlug = segments.LastOrDefault();
+
+        if (string.IsNullOrWhiteSpace(clipSlug)) {
+            return null;
+        }
+
+        return string.Concat(
+            "https://clips.twitch.tv/embed?clip=",
+            Uri.EscapeDataString(clipSlug),
+            "&parent=",
+            GITHUB_PAGES_DOMAIN,
+            "&parent=",
+            LOCAL_DEVELOPMENT_DOMAIN);
+    }
+
+    private sealed class TopClipEntry {
+        public int Rank { get; init; }
+        public string Title { get; init; } = string.Empty;
+        public string RawUrl { get; init; } = string.Empty;
+        public int ViewCount { get; init; }
+        public string EmbedUrl { get; init; } = string.Empty;
+    }
+
+    private static string GetMedal(int rank) {
+        return rank switch {
+            1 => "🥇",
+            2 => "🥈",
+            3 => "🥉",
+            _ => string.Empty
+        };
+    }
+}

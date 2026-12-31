@@ -7,11 +7,9 @@
 <div class="page-container">    
     <header class="mobile-header">
         <a class="brand" href="#overview" aria-label="BoxFort Quote Recap home">
-            <span class="brand-wordmark">BOXFORT</span>
-            <span class="brand-copy">
-                <strong>QUOTE RECAP</strong>
-                <small>MMXXVI</small>
-            </span>
+            <img class="brand-logo"
+                 src="images/2026 - boxfort quote recap.png"
+                 alt="BoxFort" />
         </a>
         <span class="mobile-year">2026 / RECAP</span>
     </header>
@@ -21,6 +19,7 @@
         <div class="section-heading">
             <div>
                 <p class="section-kicker">01 / 2026 STATS</p>
+                <h2 id="top-clips-heading">The year <span>in quotes.</span></h2>
             </div>
         </div>
         @if (yearStats is not null) {
@@ -91,106 +90,105 @@
         }
     </section>
 
+ 
     <section class="content-section section-placeholder" id="top-quotes" aria-labelledby="quotes-heading">
         <div class="section-heading">
             <div>
-                <p class="section-kicker">02 / THE HALL OF FAME</p>
-                <h2 id="quotes-heading">Top <span>quotes.</span></h2>
+                <p class="section-kicker">02 / MOST REQUESTED QUOTES</p>
+                <h2 id="top-clips-heading">Most requested quotes of <span>the year.</span></h2>
             </div>
-            <span class="section-aside">THE MOST REQUESTED</span>
         </div>
         <div class="feature-panel quote-panel">
             <span class="panel-index">THE QUOTE ARCHIVE</span>
-            <p class="panel-placeholder">THE GOOD STUFF IS<br />COMING SOON.</p>
-            <span class="panel-caption">A RANKING OF THE YEAR'S MOST-REQUESTED QUOTES</span>
+            <TopQuotesPanel />
+        </div>
+    </section>
+    
+    <section class="content-section section-placeholder" id="clips" aria-labelledby="top-clips-heading">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">03 / TOP CLIPS</p>
+                <h2 id="top-clips-heading">The most viewed clips of <span>the year.</span></h2>
+            </div>
+        </div>
+
+        <div class="feature-panel top-clips-panel">
+            <TopClipsPanel />
         </div>
     </section>
 
-    <section class="content-section section-placeholder" id="clips" aria-labelledby="clips-heading">
-        <div class="section-heading">
-            <div>
-                <p class="section-kicker">03 / CAUGHT ON CAMERA</p>
-                <h2 id="clips-heading">The <span>clips.</span></h2>
-            </div>
-            <span class="section-aside">THREE MOMENTS. ZERO CONTEXT.</span>
-        </div>
-        <div class="empty-grid three-columns">
-            <div class="empty-tile"><span>CLIP 01</span><strong>COMING<br />SOON</strong></div>
-            <div class="empty-tile"><span>CLIP 02</span><strong>COMING<br />SOON</strong></div>
-            <div class="empty-tile"><span>CLIP 03</span><strong>COMING<br />SOON</strong></div>
-        </div>
-    </section>
 
     <section class="content-section section-placeholder" id="word-cloud" aria-labelledby="word-cloud-heading">
         <div class="section-heading">
             <div>
-                <p class="section-kicker">04 / THE COLLECTIVE VOCABULARY</p>
-                <h2 id="word-cloud-heading">Words of <span>the year.</span></h2>
+                <p class="section-kicker">04 / WORD CLOUD</p>
+                <h2 id="word-cloud-heading">Most frequently <span>quoted words.</span></h2>
             </div>
-            <span class="section-aside">YOU HAD TO BE THERE</span>
         </div>
         <div class="feature-panel word-panel">
-            <span class="panel-index">THE BOXFORT LEXICON</span>
             <WordCloudPanel />
-            <span class="panel-caption">THE WORDS THAT WOULD NOT LEAVE US ALONE</span>
         </div>
     </section>
 
+    
     <section class="content-section section-placeholder" id="games" aria-labelledby="games-heading">
         <div class="section-heading">
             <div>
-                <p class="section-kicker">05 / THE BACKDROP</p>
+                <p class="section-kicker">05 / MOST QUOTED GAMES</p>
                 <h2 id="games-heading">Game <span>stats.</span></h2>
             </div>
-            <span class="section-aside">WHAT WE PLAYED, WHAT WE QUOTED</span>
         </div>
-        <div class="feature-panel chart-placeholder">
-            <span class="panel-index">THE MOST QUOTED GAMES</span>
-            <div class="chart-lines"><span></span><span></span><span></span><span></span><span></span></div>
+
+        <div class="feature-panel game-panel">
+            <span class="panel-index">MOST QUOTED GAMES - QUOTE RECAP 2026</span>
+            <GameDistributionChart />
             <span class="panel-caption">A BREAKDOWN OF THE GAMES THAT MADE THE ARCHIVE</span>
         </div>
     </section>
 
+
     <section class="content-section section-placeholder" id="activity" aria-labelledby="activity-heading">
         <div class="section-heading">
             <div>
-                <p class="section-kicker">06 / WHEN IT HAPPENED</p>
+                <p class="section-kicker">06 / QUOTE ACTIVITY</p>
                 <h2>Quote <span>activity.</span></h2>
             </div>
-            <span class="section-aside">THE RHYTHM OF THE YEAR</span>
         </div>
-        <div class="empty-grid two-columns">
-            <div class="feature-panel mini-panel">
-                <span class="panel-index">MONTH BY MONTH</span>
-                <strong>THE YEAR IN<br />QUOTES</strong>
-                <span class="panel-caption">QUOTE CREATION OVER TIME</span>
+
+        <div class="feature-panel histogram-panel">
+            <span class="panel-index">THE ARCHIVE, MONTH BY MONTH</span>
+            <HistogramPanel />
+            <span class="panel-caption">A HISTORICAL LOOK AT THE QUOTES THAT MADE THE ARCHIVE</span>
+        </div>
+                
+        <div class="section-heading">
+            <div>
+                <h2 id="hourly-heading">Hourly <span>activity.</span></h2>
             </div>
-            <div class="feature-panel mini-panel">
-                <span class="panel-index">DAY & NIGHT</span>
-                <strong>WHEN THE<br />CHAT WAS ALIVE</strong>
-                <span class="panel-caption">REQUESTS BY WEEKDAY AND HOUR</span>
-            </div>
+        </div>
+
+        <div class="feature-panel heatmap-panel">
+            <span class="panel-index">REQUESTS BY WEEKDAY AND HOUR</span>
+            <HourlyHeatmap />
+            <span class="panel-caption">A LOOK AT WHEN THE BOXFORT ARCHIVE WAS MOST ACTIVE</span>
         </div>
     </section>
 
     <section class="content-section section-placeholder" id="chat-quotes" aria-labelledby="chat-quotes-heading">
         <div class="section-heading">
             <div>
-                <p class="section-kicker">07 / A DIFFERENT KIND OF ARCHIVE</p>
-                <h2 id="chat-quotes-heading">Chat <span>quotes.</span></h2>
+                <p class="section-kicker">07 / CHAT QUOTES</p>
+                <h2>Chat <span>gems.</span></h2>
             </div>
-            <span class="section-aside">STRAIGHT FROM THE CHAT</span>
         </div>
         <div class="feature-panel chat-panel">
-            <span class="panel-index">THE CHAT ARCHIVE</span>
-            <p class="panel-placeholder">UNFILTERED<br />GOLD.</p>
-            <span class="panel-caption">A FEW WORDS THAT DESERVED THEIR OWN PLACE</span>
+            <span class="panel-index">THE BOXFORT MUSEUM</span>
+            <ChatQuotesPanel />
         </div>
-    </section>
+    </section>    
 
     <footer class="site-footer">
-        <a class="footer-brand" href="#overview">NOTUNDESERVED<span>.</span></a>
-        <span>MADE OF QUOTES, HELD TOGETHER BY THE BOXFORT.</span>
+        <a class="footer-brand" href="#overview">NotUndeserved v0.2.4</a>
         <a href="#overview">BACK TO TOP ↑</a>
     </footer>
 </div>
@@ -221,6 +219,6 @@
     }
 
     private static string FormatNumber(int? value) {
-        return value?.ToString("N0") ?? "—";
+        return value?.ToString("N0") ?? "-";
     }
 }

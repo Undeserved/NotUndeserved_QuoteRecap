@@ -29,7 +29,8 @@ namespace NotUndeserved.QuoteRecap.DataGenerator.Reporting.Services {
                 "twas", "us", "wants", "was", "we", "were", "what", "when",
                 "where", "which", "while", "who", "whom", "why", "will",
                 "with", "would", "yet", "you", "your", "i'm", "don't",
-                "it's", "he's", "that's", "i'll"
+                "it's", "he's", "that's", "i'll", "she's", "we're", 
+                "they're", "you're", "i've", "you've", "we've",
             },
             StringComparer.Ordinal);
 

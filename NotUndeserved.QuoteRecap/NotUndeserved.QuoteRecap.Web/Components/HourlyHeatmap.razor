@@ -1,0 +1,170 @@
+﻿@using System.Text.Json
+@using NotUndeserved.QuoteRecap.Web.Models
+
+@inject HttpClient Http
+@inject ILogger<HourlyHeatmap> Logger
+
+<div class="hourly-heatmap-container">
+    @if (isLoading) {
+        <p class="heatmap-status">LOADING HOURLY STATISTICS...</p>
+    } else if (!string.IsNullOrWhiteSpace(loadError)) {
+        <p class="heatmap-status heatmap-error">@loadError</p>
+    } else {
+        <div class="heatmap-grid-wrapper">
+            <div class="heatmap-grid">
+                <div class="heatmap-corner"></div>
+
+                @foreach (int hour in hours) {
+                    <div class="heatmap-hour-label">
+                        @hour.ToString("00")
+                    </div>
+                }
+
+                @foreach (HeatmapRow row in heatmapRows) {
+                    <div class="heatmap-weekday-label">
+                        @row.Weekday
+                    </div>
+
+                    @foreach (HeatmapCell cell in row.Cells) {
+                        <div class="heatmap-cell @cell.IntensityClass"
+                             title="@cell.Tooltip"
+                             aria-label="@cell.Tooltip">
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="heatmap-legend">
+            <span>LESS</span>
+
+            @foreach (string colour in INTENSITY_COLOURS) {
+                <span class="heatmap-legend-cell"
+                      style="background-color: @colour">
+                </span>
+            }
+
+            <span>MORE</span>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly string[] WEEKDAYS = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+    ];
+
+    private static readonly int[] hours = Enumerable.Range(0, 24).ToArray();
+
+    private static readonly string[] INTENSITY_COLOURS = [
+        "#242237",
+        "#51406f",
+        "#92517f",
+        "#d66b79",
+        "#ff9b62",
+        "#ffd08a"
+    ];
+
+    private List<HeatmapRow> heatmapRows = new();
+
+    private bool isLoading = true;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() {
+        try {
+            List<HourSummaryDto>? entries =
+                await Http.GetFromJsonAsync<List<HourSummaryDto>>(
+                    "data/HourSummary.json");
+
+            if (entries is null) {
+                loadError = "No hourly statistics were found.";
+                return;
+            }
+
+            BuildHeatmap(entries);
+        } catch (HttpRequestException exception) {
+            Logger.LogError(exception, "Unable to load hourly statistics.");
+            loadError = "Unable to load hourly statistics.";
+        } catch (JsonException exception) {
+            Logger.LogError(exception, "Invalid hourly statistics JSON.");
+            loadError = "The hourly statistics file has an invalid format.";
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    private void BuildHeatmap(IReadOnlyList<HourSummaryDto> entries) {
+        Dictionary<(int Weekday, int Hour), int> requestCounts = entries
+            .Where(entry =>
+                entry.Weekday >= 0 &&
+                entry.Weekday < 7 &&
+                entry.Hour >= 0 &&
+                entry.Hour < 24)
+            .GroupBy(entry => (entry.Weekday, entry.Hour))
+            .ToDictionary(
+                group => group.Key,
+                group => group.Sum(entry => entry.Count));
+
+        int maximumCount = Math.Max(
+            1,
+            requestCounts.Values.DefaultIfEmpty(0).Max());
+
+        heatmapRows = new List<HeatmapRow>();
+
+        for (int weekday = 0; weekday < 7; weekday++) {
+            List<HeatmapCell> cells = new();
+
+            for (int hour = 0; hour < 24; hour++) {
+                int count = requestCounts.GetValueOrDefault((weekday, hour));
+
+                int intensity = GetIntensity(count, maximumCount);
+
+                cells.Add(new HeatmapCell {
+                    Hour = hour,
+                    Count = count,
+                    IntensityClass = $"heatmap-intensity-{intensity}",
+                    Tooltip = $"{WEEKDAYS[weekday]} at {hour:00}:00 - {count:N0} requests"
+                });
+            }
+
+            heatmapRows.Add(new HeatmapRow {
+                Weekday = WEEKDAYS[weekday],
+                Cells = cells
+            });
+        }
+    }
+
+    private static int GetIntensity(int count, int maximumCount) {
+        if (count <= 0) {
+            return 0;
+        }
+
+        double relativeIntensity = count / (double)maximumCount;
+
+        return relativeIntensity switch {
+            <= 0.10 => 1,
+            <= 0.25 => 2,
+            <= 0.45 => 3,
+            <= 0.70 => 4,
+            _ => 5
+        };
+    }
+
+    private sealed class HeatmapRow {
+        public string Weekday { get; init; } = string.Empty;
+        public List<HeatmapCell> Cells { get; init; } = new();
+    }
+
+    private sealed class HeatmapCell {
+        public int Hour { get; init; }
+        public int Count { get; init; }
+        public string IntensityClass { get; init; } = string.Empty;
+        public string Tooltip { get; init; } = string.Empty;
+    }
+}

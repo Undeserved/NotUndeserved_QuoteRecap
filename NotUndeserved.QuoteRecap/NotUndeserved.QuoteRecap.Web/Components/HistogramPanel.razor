@@ -1,0 +1,240 @@
+﻿@using System.Globalization
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Rendering
+@using NotUndeserved.QuoteRecap.Web.Models
+
+@inject HttpClient Http
+@inject ILogger<HistogramPanel> Logger
+
+<div class="histogram-container">
+    @if (isLoading) {
+        <p class="histogram-status">LOADING HISTORICAL STATISTICS...</p>
+    } else if (!string.IsNullOrWhiteSpace(loadError)) {
+        <p class="histogram-status histogram-error">@loadError</p>
+    } else if (comparisonYears.Count == 0) {
+        <p class="histogram-status">NO HISTORICAL COMPARISON DATA AVAILABLE.</p>
+    } else {
+        <div class="histogram-toolbar">
+            <div class="histogram-legend">
+                <div class="histogram-legend-item">
+                    <span class="histogram-legend-marker histogram-current-marker"></span>
+                    <span>2026</span>
+                </div>
+                <div class="histogram-legend-item">
+                    <span class="histogram-legend-marker histogram-comparison-marker"></span>
+                    <span>@selectedComparisonYear</span>
+                </div>
+            </div>
+
+            <label class="histogram-selector">
+                <span>COMPARE WITH</span>
+                <select class="histogram-year-select"
+                        @bind="selectedComparisonYear"
+                        @bind:after="BuildChartData">
+                    @foreach (int year in comparisonYears) {
+                        <option value="@year">@year</option>
+                    }
+                </select>
+            </label>
+        </div>
+
+        <div class="histogram-chart-wrapper">
+            <svg class="histogram-chart"
+                 viewBox="0 0 960 330"
+                 role="img"
+                 aria-label="Monthly quote counts comparing 2026 with @selectedComparisonYear">
+
+                @for (int index = 0; index <= 4; index++) {
+                    double gridY = BASELINE - (PLOT_HEIGHT * index / 4.0);
+                    int gridValue = (int)Math.Round(maxQuoteCount * index / 4.0);
+
+                    <line x1="58"
+                          y1="@gridY.ToString("F2", CultureInfo.InvariantCulture)"
+                          x2="940"
+                          y2="@gridY.ToString("F2", CultureInfo.InvariantCulture)"
+                          class="histogram-grid-line" />
+
+                    @RenderSvgText(
+                        45,
+                        gridY + 4,
+                        "histogram-axis-label",
+                        gridValue.ToString("N0"))
+                }
+
+                @foreach (HistogramMonth month in chartMonths) {
+                    <rect x="@month.CurrentX"
+                          y="@month.CurrentY"
+                          width="@BAR_WIDTH"
+                          height="@month.CurrentHeight"
+                          class="histogram-bar histogram-current-bar">
+                        <title>2026 - @month.Name: @month.CurrentCount quotes</title>
+                    </rect>
+
+                    <rect x="@month.ComparisonX"
+                          y="@month.ComparisonY"
+                          width="@BAR_WIDTH"
+                          height="@month.ComparisonHeight"
+                          class="histogram-bar histogram-comparison-bar">
+                        <title>@selectedComparisonYear - @month.Name: @month.ComparisonCount quotes</title>
+                    </rect>
+
+                    @RenderSvgText(
+                        month.LabelX,
+                        294,
+                        "histogram-month-label",
+                        month.Name)
+                }
+            </svg>
+        </div>
+    }
+</div>
+
+@code {
+    private const int CURRENT_YEAR = 2026;
+    private const double BASELINE = 260;
+    private const double PLOT_HEIGHT = 220;
+    private const double BAR_WIDTH = 22;
+    private const double SLOT_WIDTH = 72;
+    private const double FIRST_SLOT_X = 65;
+
+    private static readonly CultureInfo DISPLAY_CULTURE =
+        CultureInfo.GetCultureInfo("en-GB");
+
+    private List<HistogramEntriesDto> histogramEntries = new();
+    private List<int> comparisonYears = new();
+    private List<HistogramMonth> chartMonths = new();
+
+    private int selectedComparisonYear;
+    private int maxQuoteCount = 1;
+
+    private bool isLoading = true;
+    private string? loadError;
+
+    protected override async Task OnInitializedAsync() {
+        try {
+            List<HistogramEntriesDto>? entries =
+                await Http.GetFromJsonAsync<List<HistogramEntriesDto>>(
+                    "data/HistogramEntries.json");
+
+            if (entries is null) {
+                loadError = "No historical statistics were found.";
+                return;
+            }
+
+            histogramEntries = entries;
+
+            comparisonYears = histogramEntries
+                .Where(entry => entry.Year != CURRENT_YEAR)
+                .Select(entry => entry.Year)
+                .Distinct()
+                .OrderByDescending(year => year)
+                .ToList();
+
+            if (comparisonYears.Count == 0) {
+                return;
+            }
+
+            selectedComparisonYear = comparisonYears.Contains(2025)
+                ? 2025
+                : comparisonYears[0];
+
+            BuildChartData();
+        } catch (HttpRequestException exception) {
+            Logger.LogError(exception, "Unable to load histogram entries.");
+            loadError = "Unable to load historical statistics.";
+        } catch (JsonException exception) {
+            Logger.LogError(exception, "Invalid histogram JSON.");
+            loadError = "The historical statistics file has an invalid format.";
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    private void BuildChartData() {
+        Dictionary<int, int> currentYearCounts = histogramEntries
+            .Where(entry => entry.Year == CURRENT_YEAR)
+            .GroupBy(entry => entry.Month)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Sum(entry => entry.QuoteCount));
+
+        Dictionary<int, int> comparisonYearCounts = histogramEntries
+            .Where(entry => entry.Year == selectedComparisonYear)
+            .GroupBy(entry => entry.Month)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Sum(entry => entry.QuoteCount));
+
+        maxQuoteCount = Math.Max(
+            1,
+            histogramEntries
+                .Where(entry =>
+                    entry.Year == CURRENT_YEAR ||
+                    entry.Year == selectedComparisonYear)
+                .Select(entry => entry.QuoteCount)
+                .DefaultIfEmpty(0)
+                .Max());
+
+        chartMonths = new List<HistogramMonth>();
+
+        for (int month = 1; month <= 12; month++) {
+            int currentCount = currentYearCounts.GetValueOrDefault(month);
+            int comparisonCount = comparisonYearCounts.GetValueOrDefault(month);
+
+            double currentHeight =
+                currentCount / (double)maxQuoteCount * PLOT_HEIGHT;
+
+            double comparisonHeight =
+                comparisonCount / (double)maxQuoteCount * PLOT_HEIGHT;
+
+            double slotStart = FIRST_SLOT_X + ((month - 1) * SLOT_WIDTH);
+
+            chartMonths.Add(new HistogramMonth {
+                Name = DISPLAY_CULTURE.DateTimeFormat.GetAbbreviatedMonthName(month),
+                CurrentCount = currentCount,
+                ComparisonCount = comparisonCount,
+                CurrentX = slotStart + 7,
+                ComparisonX = slotStart + 34,
+                CurrentHeight = currentHeight,
+                ComparisonHeight = comparisonHeight,
+                CurrentY = BASELINE - currentHeight,
+                ComparisonY = BASELINE - comparisonHeight,
+                LabelX = slotStart + 31
+            });
+        }
+    }
+
+    private static RenderFragment RenderSvgText(
+        double x,
+        double y,
+        string cssClass,
+        string content) {
+        return (RenderTreeBuilder builder) => {
+            builder.OpenElement(0, "text");
+            builder.AddAttribute(
+                1,
+                "x",
+                x.ToString("F2", CultureInfo.InvariantCulture));
+            builder.AddAttribute(
+                2,
+                "y",
+                y.ToString("F2", CultureInfo.InvariantCulture));
+            builder.AddAttribute(3, "class", cssClass);
+            builder.AddContent(4, content);
+            builder.CloseElement();
+        };
+    }
+
+    private sealed class HistogramMonth {
+        public string Name { get; init; } = string.Empty;
+        public int CurrentCount { get; init; }
+        public int ComparisonCount { get; init; }
+        public double CurrentX { get; init; }
+        public double ComparisonX { get; init; }
+        public double CurrentHeight { get; init; }
+        public double ComparisonHeight { get; init; }
+        public double CurrentY { get; init; }
+        public double ComparisonY { get; init; }
+        public double LabelX { get; init; }
+    }
+}
