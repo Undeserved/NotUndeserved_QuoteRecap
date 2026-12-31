@@ -2288,7 +2288,7 @@ a {
         position: fixed;
         z-index: 0;
         inset: 0;
-        background-image: url("/images/palm-shadows.png");
+        background-image: url("../images/palm-shadows.png");
         background-repeat: no-repeat;
         background-position: right bottom;
         background-size: min(75vw, 1100px) auto;
