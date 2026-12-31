@@ -14,6 +14,12 @@
   {
     "QuoteId": 1,
     "Content": "\u0022I am a weeb\u0022 -Box94",
+    "Hits": 37,
+    "Year": 2026
+  },
+  {
+    "QuoteId": 100,
+    "Content": "All boxes must be destroyed.",
     "Hits": 36,
     "Year": 2026
   },
@@ -21,12 +27,6 @@
     "QuoteId": 1440,
     "Content": "Women can do anything when in the kitchen.",
     "Hits": 36,
-    "Year": 2026
-  },
-  {
-    "QuoteId": 100,
-    "Content": "All boxes must be destroyed.",
-    "Hits": 35,
     "Year": 2026
   },
   {
@@ -44,7 +44,7 @@
   {
     "QuoteId": 1472,
     "Content": "What I\u0027m saying is, i beat the shit out of a child.",
-    "Hits": 28,
+    "Hits": 29,
     "Year": 2026
   },
   {

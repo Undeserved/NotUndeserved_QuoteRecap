@@ -1,11 +1,11 @@
 [
   {
     "Game": "Just Chatting",
-    "QuoteCount": 28
+    "QuoteCount": 31
   },
   {
     "Game": "Grand Theft Auto VI",
-    "QuoteCount": 21
+    "QuoteCount": 30
   },
   {
     "Game": "CAIRN",
@@ -41,6 +41,10 @@
   },
   {
     "Game": "Bloodborne",
+    "QuoteCount": 6
+  },
+  {
+    "Game": "Robot Alchemic Drive",
     "QuoteCount": 6
   },
   {
@@ -105,10 +109,6 @@
   },
   {
     "Game": "Edgar Allan Poe\u0027s Interactive Horror: 1995 Edition",
-    "QuoteCount": 3
-  },
-  {
-    "Game": "Robot Alchemic Drive",
     "QuoteCount": 3
   },
   {
@@ -257,6 +257,10 @@
   },
   {
     "Game": "A Cat Named Mojave",
+    "QuoteCount": 1
+  },
+  {
+    "Game": "Fortnite",
     "QuoteCount": 1
   }
 ]
