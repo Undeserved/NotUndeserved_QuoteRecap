@@ -80,7 +80,7 @@
         try {
             List<HourSummaryDto>? entries =
                 await Http.GetFromJsonAsync<List<HourSummaryDto>>(
-                    "data/HourSummary.json");
+                    "data/hourSummary.json");
 
             if (entries is null) {
                 loadError = "No hourly statistics were found.";

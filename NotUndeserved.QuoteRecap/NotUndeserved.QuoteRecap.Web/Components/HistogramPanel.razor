@@ -114,7 +114,7 @@
         try {
             List<HistogramEntriesDto>? entries =
                 await Http.GetFromJsonAsync<List<HistogramEntriesDto>>(
-                    "data/HistogramEntries.json");
+                    "data/histogramEntries.json");
 
             if (entries is null) {
                 loadError = "No historical statistics were found.";

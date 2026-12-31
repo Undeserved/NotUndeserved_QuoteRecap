@@ -49,7 +49,7 @@
         try {
             List<QuoteStatsDto>? entries =
                 await Http.GetFromJsonAsync<List<QuoteStatsDto>>(
-                    "data/QuoteStats.json");
+                    "data/quoteStats.json");
 
             if (entries is null) {
                 loadError = "No quote statistics were found.";

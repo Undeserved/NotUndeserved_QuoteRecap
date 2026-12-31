@@ -85,7 +85,7 @@
         try {
             List<GameStatsDto>? gameStatistics =
                 await Http.GetFromJsonAsync<List<GameStatsDto>>(
-                    "data/GameStats.json");
+                    "data/gameStats.json");
 
             if (gameStatistics is null) {
                 loadError = "No game statistics were found.";
